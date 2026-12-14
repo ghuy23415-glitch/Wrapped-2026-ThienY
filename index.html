@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wrapped 2026 — Bạn Thân Edition</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <!-- =========================================================
+       PHẦN 1: CSS (ĐỊNH DẠNG GIAO DIỆN & HIỆU ỨNG HOẠT ẢNH)
+       ========================================================= -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    :root {
+      --ice-white: #f8fafc;
+      --ice-shadow: #e2e8f0;
+      --ink-dark: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: #090d16;
+      color: #ffffff;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Nền chuyển màu động theo từng slide (Wrapped Vibe) */
+    .wrapped-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      transition: background 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bg-slide-0 {
+      background: radial-gradient(circle at 20% 20%, #0ea5e9 0%, #1e1b4b 45%, #090d16 100%);
+    }
+    .bg-slide-1 {
+      background: radial-gradient(circle at 80% 25%, #2563eb 0%, #312e81 45%, #090d16 100%);
+    }
+    .bg-slide-2 {
+      background: radial-gradient(circle at 25% 75%, #ec4899 0%, #4c1d95 48%, #090d16 100%);
+    }
+    .bg-slide-3 {
+      background: radial-gradient(circle at 75% 70%, #14b8a6 0%, #0f172a 55%, #090d16 100%);
+    }
+    .bg-slide-4 {
+      background: radial-gradient(circle at 50% 20%, #f59e0b 0%, #7c2d12 45%, #090d16 100%);
+    }
+    .bg-slide-5 {
+      background: radial-gradient(circle at 50% 50%, #06b6d4 0%, #3b0764 50%, #090d16 100%);
+    }
+
+    /* Các khối ánh sáng mờ nền */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(80px);
+      opacity: 0.35;
+      z-index: -1;
+      pointer-events: none;
+      animation: orbFloat 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, -28px) scale(1.12); }
+    }
+
+    /* Hiệu ứng tuyết rơi nhẹ phong cách Ice Bear */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 50%;
+      animation: snowfall linear infinite;
+    }
+
+    @keyframes snowfall {
+      0% {
+        transform: translateY(-10px) translateX(0);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.85;
+      }
+      85% {
+        opacity: 0.75;
+      }
+      100% {
+        transform: translateY(105vh) translateX(28px);
+        opacity: 0;
+      }
+    }
+
+    /* Thanh tiến trình kiểu Spotify Wrapped */
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 9999px;
+      transition: width 0.1s linear;
+    }
+
+    /* Chuyển cảnh slide */
+    .slide-panel {
+      display: none;
+      animation: slideEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .slide-panel.active {
+      display: flex;
+    }
+
+    @keyframes slideEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(22px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Thẻ kính mờ (Glassmorphism) */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Khung ảnh Polaroid */
+    .polaroid-card {
+      background: #ffffff;
+      color: #0f172a;
+      padding: 12px 12px 18px 12px;
+      border-radius: 16px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.4);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .polaroid-card:hover {
+      transform: translateY(-6px) rotate(0deg) !important;
+    }
+
+    /* =====================================================
+       HOẠT ẢNH ICE BEAR (CARTOON NETWORK - WE BARE BEARS)
+       ===================================================== */
+    .ice-bear-float {
+      animation: bearBob 2.8s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    @keyframes bearBob {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-7px) scaleY(1.02); }
+    }
+
+    .ice-bear-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: bearBlink 4.2s infinite;
+    }
+
+    @keyframes bearBlink {
+      0%, 46%, 50%, 96%, 100% { transform: scaleY(1); }
+      48%, 98% { transform: scaleY(0.1); }
+    }
+
+    .ice-bear-arm-wave {
+      transform-box: fill-box;
+      transform-origin: 18% 20%;
+      animation: bearWave 1.8s ease-in-out infinite;
+    }
+
+    @keyframes bearWave {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-22deg); }
+    }
+
+    .ice-bear-ear-wiggle {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: earWiggle 3.5s ease-in-out infinite;
+    }
+
+    @keyframes earWiggle {
+      0%, 88%, 100% { transform: rotate(0deg); }
+      92% { transform: rotate(-8deg); }
+      96% { transform: rotate(6deg); }
+    }
+
+    .ice-bear-hop {
+      animation: bearHop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes bearHop {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-18px) scale(1.06); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    /* Bong bóng thoại của Ice Bear */
+    .bear-speech {
+      animation: speechPop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes speechPop {
+      0% { opacity: 0; transform: translateY(8px) scale(0.9); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <audio id="bgMusic" src="zephiramusic-positive-chill-hop-595886.mp3" loop preload="auto"></audio>
+
+  <!-- Nền động & Hiệu ứng tuyết rơi -->
+  <div id="wrappedBg" class="wrapped-bg bg-slide-0"></div>
+  <div class="ambient-orb w-72 h-72 bg-cyan-400 top-[-40px] left-[-40px]"></div>
+  <div class="ambient-orb w-80 h-80 bg-indigo-500 bottom-[-60px] right-[-40px]" style="animation-delay: -4s;"></div>
+  <div id="snowContainer" class="snow-container"></div>
+
+  <!-- Thanh điều hướng & tiến trình phía trên -->
+  <header class="w-full max-w-4xl mx-auto px-4 pt-4 pb-2 z-20">
+    <!-- Thanh tiến trình 6 phần -->
+    <div id="progressBars" class="grid grid-cols-6 gap-1.5 mb-3">
+      <button type="button" onclick="goToSlide(0)" aria-label="Slide 1" class="h-1.5 bg-white/25 rounded-full overflow-hidden cursor-pointer"><div class="progress-fill" data-step="0"></div></button>
+      <button type="button" onclick="goToSlide(1)" aria-label="Slide 2" class="h-1.5 bg-white/25 rounded-full overflow-hidden cursor-pointer"><div class="progress-fill" data-step="1"></div></button>
+      <button type="button" onclick="goToSlide(2)" aria-label="Slide 3" class="h-1.5 bg-white/25 rounded-full overflow-hidden cursor-pointer"><div class="progress-fill" data-step="2"></div></button>
+      <button type="button" onclick="goToSlide(3)" aria-label="Slide 4" class="h-1.5 bg-white/25 rounded-full overflow-hidden cursor-pointer"><div class="progress-fill" data-step="3"></div></button>
+      <button type="button" onclick="goToSlide(4)" aria-label="Slide 5" class="h-1.5 bg-white/25 rounded-full overflow-hidden cursor-pointer"><div class="progress-fill" data-step="4"></div></button>
+      <button type="button" onclick="goToSlide(5)" aria-label="Slide 6" class="h-1.5 bg-white/25 rounded-full overflow-hidden cursor-pointer"><div class="progress-fill" data-step="5"></div></button>
+    </div>
+
+    <!-- Thanh tiêu đề & công cụ -->
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wider uppercase bg-white/15 border border-white/20 text-cyan-200">
+          Wrapped 2026
+        </span>
+        <span class="text-xs sm:text-sm font-semibold text-white/80 truncate">Chủ Đề Bạn Thân</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="soundToggleBtn" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15 transition cursor-pointer">
+        </button>
+        <button id="autoPlayBtn" type="button" onclick="toggleAutoPlay()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15 transition cursor-pointer">
+        </button>
+        <button type="button" onclick="openEditModal()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-cyan-400/20 hover:bg-cyan-400/35 border border-cyan-300/35 text-cyan-100 transition cursor-pointer">
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       PHẦN 2: HTML NỘI DUNG CÁC SLIDE WRAPPED 2026
+       ========================================================= -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-4 flex flex-col justify-center z-10">
+
+    <!-- SLIDE 0: MỞ ĐẦU (COVER) -->
+    <section class="slide-panel active flex-col items-center text-center" data-slide="0">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 w-full max-w-2xl relative overflow-hidden">
+        <!-- Hoạt ảnh SVG Ice Bear vẫy tay -->
+        <div class="w-40 h-44 mx-auto mb-4 ice-bear-float" aria-label="Hoạt ảnh Ice Bear">
+          <svg viewBox="0 0 200 220" class="w-full h-full drop-shadow-2xl">
+            <!-- Bóng dưới chân -->
+            <ellipse cx="100" cy="204" rx="52" ry="10" fill="rgba(0,0,0,0.28)" />
+            <!-- Tay trái -->
+            <rect x="34" y="108" width="24" height="54" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" />
+            <!-- Tay phải vẫy chào -->
+            <g class="ice-bear-arm-wave">
+              <rect x="142" y="76" width="24" height="56" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+            </g>
+            <!-- Chân trái & phải -->
+            <rect x="64" y="164" width="28" height="36" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" />
+            <rect x="108" y="164" width="28" height="36" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" />
+            <!-- Thân Ice Bear -->
+            <rect x="52" y="88" width="96" height="94" rx="44" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+            <!-- Tai trái & phải -->
+            <g class="ice-bear-ear-wiggle">
+              <circle cx="64" cy="36" r="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+              <circle cx="64" cy="36" r="7" fill="#e2e8f0" />
+            </g>
+            <g class="ice-bear-ear-wiggle">
+              <circle cx="136" cy="36" r="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+              <circle cx="136" cy="36" r="7" fill="#e2e8f0" />
+            </g>
+            <!-- Đầu Ice Bear -->
+            <rect x="48" y="28" width="104" height="86" rx="44" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+            <!-- Mõm -->
+            <ellipse cx="100" cy="78" rx="19" ry="14" fill="#f8fafc" />
+            <!-- Mũi -->
+            <ellipse cx="100" cy="73" rx="7.5" ry="5.5" fill="#1e293b" />
+            <!-- Miệng đặc trưng của Ice Bear -->
+            <path d="M 94 84 Q 100 88 106 84" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
+            <!-- Mắt nháy -->
+            <circle cx="76" cy="64" r="4.5" fill="#0f172a" class="ice-bear-eye" />
+            <circle cx="124" cy="64" r="4.5" fill="#0f172a" class="ice-bear-eye" />
+            <!-- Má hồng nhẹ -->
+            <ellipse cx="64" cy="74" rx="6" ry="3.5" fill="#fda4af" opacity="0.55" />
+            <ellipse cx="136" cy="74" rx="6" ry="3.5" fill="#fda4af" opacity="0.55" />
+            <!-- Trái tim nhỏ cầm tay -->
+            <path d="M 154 64 C 154 58, 163 58, 163 64 C 163 58, 172 58, 172 64 C 172 72, 163 77, 163 77 C 163 77, 154 72, 154 64 Z" fill="#f43f5e" />
+          </svg>
+        </div>
+
+        <p class="text-xs sm:text-sm font-bold tracking-widest uppercase text-cyan-300 mb-2">
+       Nay Rùa làm cái này để xem gần 1 năm Rùa biết gì về Thien Y 
+        </p>
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight mb-3 bg-gradient-to-r from-white via-cyan-100 to-sky-300 bg-clip-text text-transparent">
+          WRAPPED 2026
+        </h1>
+        <p class="text-lg sm:text-xl font-bold text-white/90 mb-3">
+          
+        </p>
+        <p class="text-sm sm:text-base text-white/75 max-w-md mx-auto mb-7">
+          Cùng Rùa nhìn lại hành trình kết nối, tính cách đặc trưng và những khoảnh khắc đáng nhớ của bạn trong năm 2026.
+        </p>
+
+        <button type="button" onclick="nextSlide()" class="px-7 py-3.5 rounded-full font-bold text-slate-950 bg-gradient-to-r from-cyan-300 to-sky-400 hover:from-cyan-200 hover:to-sky-300 shadow-lg shadow-cyan-500/30 transition transform hover:scale-105 cursor-pointer">
+          Ấn vào đây →
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 1: THỜI GIAN GẶP NHAU & KẾT BẠN FACEBOOK -->
+    <section class="slide-panel flex-col items-center" data-slide="1">
+      <div class="glass-card rounded-3xl p-6 sm:p-9 w-full max-w-2xl">
+        <div class="flex items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-sky-300">Chương 01 • Khởi Đầu</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1">Gặp Nhau &amp; Kết Bạn Facebook</h2>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-blue-500/30 border border-blue-300/30 flex items-center justify-center text-2xl shrink-0">
+            📘
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-5">
+            <p class="text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+              Chúng tôi gặp nhau
+            </p>
+            <p id="fieldMeetTime" class="text-base sm:text-lg font-semibold text-white leading-relaxed">
+              Hình như Rùa gặp Y sau lễ thờ phượng ở điểm nhóm BHH đúng không nè.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-5">
+            <p class="text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+              Ngày Y lại xin fb của Rùa
+            </p>
+            <p id="fieldFbTime" class="text-base sm:text-lg font-semibold text-white leading-relaxed">
+              Sau buổi tối truyền giảng trung thu.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: TÍNH CÁCH CỦA BẠN ẤY (ƯU & NHƯỢC ĐIỂM) -->
+    <section class="slide-panel flex-col items-center" data-slide="2">
+      <div class="glass-card rounded-3xl p-6 sm:p-9 w-full max-w-2xl">
+        <div class="flex items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-pink-300">Chương 02 •
+                 Tính Cách Của ThienY</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1">Ưu Điểm &amp; Nhược Điểm</h2>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-pink-500/30 border border-pink-300/30 flex items-center justify-center text-2xl shrink-0">
+            🤝
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Ưu điểm -->
+          <div class="rounded-2xl bg-emerald-500/15 border border-emerald-300/30 p-5">
+            <div class="flex items-center gap-2 mb-2.5">
+              <span class="text-lg">🥰</span>
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-emerald-200">Ưu điểm</h3>
+            </div>
+            <p id="fieldPros" class="text-sm sm:text-base font-medium text-white/95 leading-relaxed">
+              ThienY là một người dễ gần.
+              Hoạt bát năn nổ 
+              Rất hay cười 
+              Dễ thương 
+            </p>
+          </div>
+
+          <!-- Nhược điểm -->
+          <div class="rounded-2xl bg-rose-500/15 border border-rose-300/30 p-5">
+            <div class="flex items-center gap-2 mb-2.5">
+              <span class="text-lg">😅</span>
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-rose-200">Nhược điểm</h3>
+            </div>
+            <p id="fieldCons" class="text-sm sm:text-base font-medium text-white/95 leading-relaxed">
+            Không trì hoãn nhưng hay quên,siêu lười,có thể gọi là ma ngủ,nói tục nhưng không có ý xấu,ham ăn,vô dụng,luôn share cho anh những joke không mắc cười lắm.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: TÔI SUY NGHĨ VỀ BẠN ẤY NHƯ THẾ NÀO -->
+    <section class="slide-panel flex-col items-center" data-slide="3">
+      <div class="glass-card rounded-3xl p-6 sm:p-9 w-full max-w-2xl relative">
+        <div class="flex items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-teal-300">Chương 03 • Tâm Tình</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1">Rùa Suy Nghĩ Về ThienY</h2>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-teal-500/30 border border-teal-300/30 flex items-center justify-center text-2xl shrink-0">
+            💭
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white/10 border border-white/15 p-6 sm:p-7 relative">
+          <span class="text-5xl font-serif text-teal-300/40 absolute top-2 left-4 leading-none">“</span>
+          <p id="fieldThoughts" class="text-base sm:text-xl font-semibold text-white leading-relaxed pt-3 px-2">
+            Anh nghĩ ThienY là một người tính tình dễ thương rất dễ cười,anh mong là em sẽ luôn cười như vậy.Trong khoảng thời gian vào SG tới nay em là người bạn đầu tiên nói chuyện với anh nhiều như vậy.Cảm ơn ThienY
+
+          </p>
+          <span class="text-5xl font-serif text-teal-300/40 absolute bottom-[-10px] right-5 leading-none">”</span>
+        </div>
+      </div>
+    </section>
+<!-- SLIDE 4: 2 TẤM ẢNH CỦA BẠN ẤY -->
+    <section class="slide-panel flex-col items-center" data-slide="4">
+      <div class="glass-card rounded-3xl p-6 sm:p-9 w-full max-w-2xl">
+        <div class="flex items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-amber-300">Chương 04 • Khoảnh Khắc</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1">2 Tấm Ảnh Của Bạn Ấy</h2>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/30 border border-amber-300/30 flex items-center justify-center text-2xl shrink-0">
+            📸
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
+          <!-- KHUNG ẢNH 1 -->
+          <div class="polaroid-card -rotate-2">
+            <div class="aspect-[4/3] w-full rounded-xl bg-slate-100 border border-slate-200 overflow-hidden relative flex items-center justify-center">
+              <!-- =========================================================
+                   [THÊM ẢNH 1 TẠI ĐÂY]
+                   Thay src="" bằng đường dẫn ảnh của bạn (VD: src="anh1.jpg" hoặc link URL)
+                   ========================================================= -->
+              <img id="photoImg1" src="IMG_2488.jpg" alt="Ảnh bạn thân 1" class="w-full h-full object-cover hidden" />
+              <div id="photoPlaceholder1" class="text-center p-4 text-slate-500">
+                <div class="text-3xl mb-1.5">🖼️</div>
+                <p class="text-xs font-bold text-slate-700">Ảnh số 1</p>
+                <p class="text-[11px] mt-1 leading-snug">cần điền nội dung của bạn<br/>(Thêm đường dẫn vào thẻ &lt;img id="photoImg1"&gt;)</p>
+              </div>
+            </div>
+            <p class="mt-3 text-center text-xs font-bold text-slate-700">Kỷ niệm #01 • 2026</p>
+          </div>
+
+          <!-- KHUNG ẢNH 2 -->
+          <div class="polaroid-card rotate-2">
+            <div class="aspect-[4/3] w-full rounded-xl bg-slate-100 border border-slate-200 overflow-hidden relative flex items-center justify-center">
+              <!-- =========================================================
+                   [THÊM ẢNH 2 TẠI ĐÂY]
+                   Thay src="" bằng đường dẫn ảnh của bạn (VD: src="anh2.jpg" hoặc link URL)
+                   ========================================================= -->
+              <img id="photoImg2" src="IMG_3089.JPG" alt="Ảnh bạn thân 2" class="w-full h-full object-cover hidden" />
+              <div id="photoPlaceholder2" class="text-center p-4 text-slate-500">
+                <div class="text-3xl mb-1.5">📷</div>
+                <p class="text-xs font-bold text-slate-700">Ảnh số 2</p>
+                <p class="text-[11px] mt-1 leading-snug">cần điền nội dung của bạn<br/>(Thêm đường dẫn vào thẻ &lt;img id="photoImg2"&gt;)</p>
+              </div>
+            </div>
+            <p class="mt-3 text-center text-xs font-bold text-slate-700">Kỷ niệm #02 • 2026</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: TỔNG KẾT WRAPPED 2026 -->
+    <section class="slide-panel flex-col items-center text-center" data-slide="5">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 w-full max-w-2xl">
+        <!-- Hoạt ảnh SVG Ice Bear đeo kính cool ngầu -->
+        <div class="w-36 h-40 mx-auto mb-4 ice-bear-float" aria-label="Ice Bear chúc mừng">
+          <svg viewBox="0 0 200 220" class="w-full h-full drop-shadow-2xl">
+            <ellipse cx="100" cy="204" rx="52" ry="10" fill="rgba(0,0,0,0.28)" />
+            <rect x="34" y="108" width="24" height="54" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" />
+            <g class="ice-bear-arm-wave">
+              <rect x="142" y="78" width="24" height="54" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+            </g>
+            <rect x="64" y="164" width="28" height="36" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" />
+            <rect x="108" y="164" width="28" height="36" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" />
+            <rect x="52" y="88" width="96" height="94" rx="44" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+            <circle cx="64" cy="36" r="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+            <circle cx="64" cy="36" r="7" fill="#e2e8f0" />
+            <circle cx="136" cy="36" r="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+            <circle cx="136" cy="36" r="7" fill="#e2e8f0" />
+            <rect x="48" y="28" width="104" height="86" rx="44" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+            <!-- Kính râm cool ngầu -->
+            <rect x="60" y="54" width="34" height="20" rx="6" fill="#0f172a" />
+            <rect x="106" y="54" width="34" height="20" rx="6" fill="#0f172a" />
+            <line x1="94" y1="62" x2="106" y2="62" stroke="#0f172a" stroke-width="3.5" />
+            <line x1="65" y1="59" x2="75" y2="59" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+            <line x1="111" y1="59" x2="121" y2="59" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+            <ellipse cx="100" cy="82" rx="7" ry="5" fill="#1e293b" />
+            <path d="M 93 91 Q 100 96 107 91" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <span class="text-xs font-bold uppercase tracking-widest text-cyan-300">Hoàn Thành Wrapped 2026</span>
+        <h2 class="text-2xl sm:text-4xl font-black mt-2 mb-3">
+          Đã Là Bạn Thân!
+        </h2>
+        <p class="text-sm sm:text-base text-white/80 max-w-md mx-auto mb-7">
+         Rùa chúc tình bạn của chúng ta luôn bền chặt, vui vẻ và có thêm thật nhiều kỷ niệm rực rỡ trong năm mới🥰.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onclick="triggerConfetti()" class="px-6 py-3 rounded-full font-bold text-slate-950 bg-gradient-to-r from-cyan-300 to-teal-300 hover:from-cyan-200 hover:to-teal-200 shadow-lg transition cursor-pointer">
+            Hết Rồi 🐢
+          </button>
+          <button type="button" onclick="goToSlide(0)" class="px-6 py-3 rounded-full font-bold text-white bg-white/15 hover:bg-white/25 border border-white/20 transition cursor-pointer">
+            ↺ Xem lại từ đầu
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Điều hướng Previous / Next phía dưới -->
+  <footer class="w-full max-w-4xl mx-auto px-4 pb-6 pt-2 flex items-center justify-between z-20">
+    <button id="prevBtn" type="button" onclick="prevSlide()" class="px-4 py-2.5 rounded-full text-sm font-semibold bg-white/10 hover:bg-white/20 border border-white/15 transition disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+      ← Quay lại
+    </button>
+
+    <span id="slideCounter" class="text-xs sm:text-sm font-bold text-white/75 tracking-wider">
+      1 / 6
+    </span>
+
+    <button id="nextBtn" type="button" onclick="nextSlide()" class="px-5 py-2.5 rounded-full text-sm font-bold bg-white text-slate-950 hover:bg-cyan-100 transition disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+      Tiếp theo →
+    </button>
+  </footer>
+
+  <!-- =========================================================
+       LINH VẬT ICE BEAR TƯƠNG TÁC GÓC PHẢI DƯỚI
+       ========================================================= -->
+  <div class="fixed bottom-16 right-4 sm:bottom-6 sm:right-6 z-30 flex flex-col items-end gap-2">
+    <div id="bearSpeechBubble" class="hidden bear-speech max-w-[210px] bg-white text-slate-900 text-xs font-bold px-3.5 py-2.5 rounded-2xl rounded-br-sm shadow-xl border border-slate-200">
+      Ice Bear thích tình bạn này!
+    </div>
+    <button id="bearMascotBtn" type="button" onclick="pokeIceBear()" title="Chạm vào Ice Bear!" class="w-16 h-16 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 p-1.5 shadow-xl transition cursor-pointer flex items-center justify-center">
+      <svg viewBox="0 0 100 100" class="w-full h-full">
+        <circle cx="30" cy="24" r="9" fill="#ffffff" />
+        <circle cx="70" cy="24" r="9" fill="#ffffff" />
+        <rect x="20" y="20" width="60" height="62" rx="28" fill="#ffffff" />
+        <circle cx="38" cy="46" r="3.5" fill="#0f172a" class="ice-bear-eye" />
+        <circle cx="62" cy="46" r="3.5" fill="#0f172a" class="ice-bear-eye" />
+        <ellipse cx="50" cy="54" rx="5.5" ry="4" fill="#1e293b" />
+        <path d="M 45 62 Q 50 65 55 62" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       MODAL ĐIỀN NHANH NỘI DUNG & XEM THỬ ẢNH TRỰC TIẾP
+       ========================================================= -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-white/15 rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-white">✏️ Điền Nhanh Nội Dung &amp; Ảnh</h3>
+        <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-cyan-300 uppercase mb-1">Thời gian gặp nhau</label>
+          <input id="inputMeetTime" type="text" placeholder="cần điền nội dung của bạn" class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-white placeholder-white/40 focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-cyan-300 uppercase mb-1">Ngày kết bạn Facebook</label>
+          <input id="inputFbTime" type="text" placeholder="cần điền nội dung của bạn" class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-white placeholder-white/40 focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-emerald-300 uppercase mb-1">Ưu điểm của bạn ấy</label>
+          <textarea id="inputPros" rows="2" placeholder="cần điền nội dung của bạn" class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-white placeholder-white/40 focus:outline-none focus:border-emerald-400"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-rose-300 uppercase mb-1">Nhược điểm của bạn ấy</label>
+          <textarea id="inputCons" rows="2" placeholder="cần điền nội dung của bạn" class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-white placeholder-white/40 focus:outline-none focus:border-rose-400"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-teal-300 uppercase mb-1">Suy nghĩ của tôi về bạn ấy</label>
+          <textarea id="inputThoughts" rows="3" placeholder="cần điền nội dung của bạn" class="w-full rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-white placeholder-white/40 focus:outline-none focus:border-teal-400"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label class="block text-xs font-bold text-amber-300 uppercase mb-1">Chọn ảnh 1 (xem thử)</label>
+            <input id="inputPhoto1" type="file" accept="image/*" class="w-full text-xs text-white/80 file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-amber-400/20 file:text-amber-200 file:font-semibold cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-300 uppercase mb-1">Chọn ảnh 2 (xem thử)</label>
+            <input id="inputPhoto2" type="file" accept="image/*" class="w-full text-xs text-white/80 file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-amber-400/20 file:text-amber-200 file:font-semibold cursor-pointer" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 mt-6">
+        <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-full text-sm font-semibold bg-white/10 hover:bg-white/20 text-white cursor-pointer">Đóng</button>
+        <button type="button" onclick="saveQuickEdits()" class="px-5 py-2 rounded-full text-sm font-bold bg-cyan-400 hover:bg-cyan-300 text-slate-950 cursor-pointer">Áp dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PHẦN 3: JAVASCRIPT (XỬ LÝ CHUYỂN SLIDE, ÂM THANH & HIỆU ỨNG)
+       ========================================================= -->
+  <script>
+    const TOTAL_SLIDES = 6;
+    const SLIDE_DURATION_MS = 6500;
+
+    let currentSlide = 0;
+    let isAutoPlaying = false;
+    let progressTick = null;
+    let elapsedMs = 0;
+    let soundEnabled = false;
+    let audioCtx = null;
+    let speechTimeout = null;
+
+    const bearQuotes = [
+      'Ice Bear thấy hai bạn rất hợp nhau.',
+      'Ice Bear đã sẵn sàng cho năm 2027!',
+      'Tình bạn này xứng đáng 10 điểm.',
+      'Ice Bear thích xem ảnh kỷ niệm của hai bạn.',
+      
+    ];
+
+    /* Tạo hiệu ứng tuyết rơi nền */
+    function initSnowfall() {
+      const container = document.getElementById('snowContainer');
+      const count = 26;
+      for (let i = 0; i < count; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        const size = (Math.random() * 4 + 2).toFixed(1);
+        flake.style.width = size + 'px';
+        flake.style.height = size + 'px';
+        flake.style.left = (Math.random() * 100).toFixed(2) + '%';
+        flake.style.animationDuration = (Math.random() * 6 + 6).toFixed(2) + 's';
+        flake.style.animationDelay = (-Math.random() * 8).toFixed(2) + 's';
+        flake.style.opacity = (Math.random() * 0.5 + 0.3).toFixed(2);
+        container.appendChild(flake);
+      }
+    }
+
+    /* Kiểm tra nếu người dùng đã điền sẵn src="" cho ảnh 1 và ảnh 2 trong HTML */
+    function syncPhotoVisibility() {
+      [1, 2].forEach((num) => {
+        const img = document.getElementById('photoImg' + num);
+        const placeholder = document.getElementById('photoPlaceholder' + num);
+        const srcAttr = img.getAttribute('src');
+        if (srcAttr && srcAttr.trim() !== '') {
+          img.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+        } else {
+          img.classList.add('hidden');
+          placeholder.classList.remove('hidden');
+        }
+      });
+    }
+
+    /* Phát âm thanh chuyển slide nhẹ bằng Web Audio API */
+    function playChime(freq) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.26);
+      } catch (e) {
+        // Bỏ qua nếu trình duyệt không hỗ trợ Web Audio
+      }
+    }
+
+   function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('soundToggleBtn');
+  const bgMusic = document.getElementById('bgMusic');
+  
+  btn.textContent = soundEnabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+  
+  if (soundEnabled) {
+    playChime(523.25);
+    if (bgMusic) bgMusic.play().catch(() => {});
+  } else {
+    if (bgMusic) bgMusic.pause();
+  }
+}
+
+    /* Cập nhật giao diện slide hiện tại */
+    function renderSlide() {
+      const panels = document.querySelectorAll('.slide-panel');
+      panels.forEach((panel, idx) => {
+        panel.classList.toggle('active', idx === currentSlide);
+      });
+
+      const bg = document.getElementById('wrappedBg');
+      bg.className = 'wrapped-bg bg-slide-' + currentSlide;
+
+      const fills = document.querySelectorAll('.progress-fill');
+      fills.forEach((fill, idx) => {
+        if (idx < currentSlide) {
+          fill.style.width = '100%';
+        } else if (idx === currentSlide && !isAutoPlaying) {
+          fill.style.width = '100%';
+        } else if (idx === currentSlide && isAutoPlaying) {
+          fill.style.width = '0%';
+        } else {
+          fill.style.width = '0%';
+        }
+      });
+
+      document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + TOTAL_SLIDES;
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      document.getElementById('nextBtn').disabled = currentSlide === TOTAL_SLIDES - 1;
+
+      if (currentSlide === TOTAL_SLIDES - 1) {
+        triggerConfetti();
+      }
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= TOTAL_SLIDES) return;
+      currentSlide = index;
+      elapsedMs = 0;
+      playChime(440 + index * 45);
+      renderSlide();
+    }
+
+    function nextSlide() {
+      if (currentSlide < TOTAL_SLIDES - 1) {
+        goToSlide(currentSlide + 1);
+      } else if (isAutoPlaying) {
+        toggleAutoPlay();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        goToSlide(currentSlide - 1);
+      }
+    }
+
+    /* Tự động chuyển slide */
+    function toggleAutoPlay() {
+      isAutoPlaying = !isAutoPlaying;
+      const btn = document.getElementById('autoPlayBtn');
+      btn.textContent = isAutoPlaying ? '⏸ Tạm dừng' : '▶ Tự chuyển';
+
+      if (progressTick) {
+        clearInterval(progressTick);
+        progressTick = null;
+      }
+
+      if (isAutoPlaying) {
+        elapsedMs = 0;
+        renderSlide();
+        progressTick = setInterval(() => {
+          elapsedMs += 100;
+          const pct = Math.min(100, (elapsedMs / SLIDE_DURATION_MS) * 100);
+          const activeFill = document.querySelector('.progress-fill[data-step="' + currentSlide + '"]');
+          if (activeFill) activeFill.style.width = pct + '%';
+          if (elapsedMs >= SLIDE_DURATION_MS) {
+            if (currentSlide < TOTAL_SLIDES - 1) {
+              nextSlide();
+            } else {
+              toggleAutoPlay();
+            }
+          }
+        }, 100);
+      } else {
+        renderSlide();
+      }
+    }
+
+    /* Hiệu ứng pháo giấy */
+    function triggerConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 70,
+          spread: 75,
+          origin: { y: 0.65 }
+        });
+      }
+    }
+
+    /* Tương tác với Ice Bear ở góc màn hình */
+    function pokeIceBear() {
+      const btn = document.getElementById('bearMascotBtn');
+      const bubble = document.getElementById('bearSpeechBubble');
+
+      btn.classList.remove('ice-bear-hop');
+      void btn.offsetWidth;
+      btn.classList.add('ice-bear-hop');
+
+      const randomQuote = bearQuotes[Math.floor(Math.random() * bearQuotes.length)];
+      bubble.textContent = randomQuote;
+      bubble.classList.remove('hidden');
+      playChime(659.25);
+
+      if (speechTimeout) clearTimeout(speechTimeout);
+      speechTimeout = setTimeout(() => {
+        bubble.classList.add('hidden');
+      }, 3000);
+    }
+
+    /* Modal điền nhanh nội dung & xem thử ảnh */
+    function openEditModal() {
+      document.getElementById('inputMeetTime').value = getEditableValue('fieldMeetTime');
+      document.getElementById('inputFbTime').value = getEditableValue('fieldFbTime');
+      document.getElementById('inputPros').value = getEditableValue('fieldPros');
+      document.getElementById('inputCons').value = getEditableValue('fieldCons');
+      document.getElementById('inputThoughts').value = getEditableValue('fieldThoughts');
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.add('hidden');
+    }
+
+    function getEditableValue(id) {
+      const text = document.getElementById(id).textContent.trim();
+      return text === 'cần điền nội dung của bạn' ? '' : text;
+    }
+
+    function applyField(id, val) {
+      document.getElementById(id).textContent = val.trim() || 'cần điền nội dung của bạn';
+    }
+
+    function loadPreviewFile(inputId, imgId) {
+      const input = document.getElementById(inputId);
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = document.getElementById(imgId);
+          img.setAttribute('src', e.target.result);
+          syncPhotoVisibility();
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function saveQuickEdits() {
+      applyField('fieldMeetTime', document.getElementById('inputMeetTime').value);
+      applyField('fieldFbTime', document.getElementById('inputFbTime').value);
+      applyField('fieldPros', document.getElementById('inputPros').value);
+      applyField('fieldCons', document.getElementById('inputCons').value);
+      applyField('fieldThoughts', document.getElementById('inputThoughts').value);
+      loadPreviewFile('inputPhoto1', 'photoImg1');
+      loadPreviewFile('inputPhoto2', 'photoImg2');
+      closeEditModal();
+      playChime(587.33);
+    }
+
+    /* Điều khiển bằng bàn phím */
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('editModal').classList.contains('hidden')) return;
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    /* Khởi tạo khi tải trang */
+    window.addEventListener('DOMContentLoaded', () => {
+      initSnowfall();
+      syncPhotoVisibility();
+      renderSlide();
+    });
+  </script>
+</body>
+</html>
+
